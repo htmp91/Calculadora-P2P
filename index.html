@@ -23,6 +23,7 @@
         .result-row { display: flex; justify-content: space-between; margin-bottom: 0.8rem; border-bottom: 1px solid #d1e3ea; padding-bottom: 0.5rem;}
         .result-row:last-child { border-bottom: none; margin-bottom: 0; font-size: 1.2rem; font-weight: bold; color: #27ae60; margin-top: 1rem;}
         .negative { color: #e74c3c !important; }
+        .comision-text { color: #e67e22; font-size: 0.9rem; }
     </style>
 </head>
 <body>
@@ -43,8 +44,8 @@
         <input type="number" id="compra" value="690.6" step="any" oninput="calcular()">
     </div>
     <div class="input-group">
-        <label>4. Comisiones Totales (USDT)</label>
-        <input type="number" id="comision" value="15.83" step="any" oninput="calcular()">
+        <label>4. Comisiones (%)</label>
+        <input type="number" id="comision" value="0.35" step="any" oninput="calcular()">
     </div>
 
     <div class="results">
@@ -56,8 +57,12 @@
             <span>Bruto (USDT):</span>
             <span id="res-bruto">0.00 USDT</span>
         </div>
+        <div class="result-row comision-text">
+            <span>Comisión descontada:</span>
+            <span id="res-comision-monto">0.00 USDT</span>
+        </div>
         <div class="result-row">
-            <span>Total USDT (Post-comisión):</span>
+            <span>Total USDT:</span>
             <span id="res-total">0.00 USDT</span>
         </div>
         <div class="result-row" id="row-ganancia">
@@ -72,15 +77,17 @@
         let capital = parseFloat(document.getElementById('capital').value) || 0;
         let venta = parseFloat(document.getElementById('venta').value) || 0;
         let compra = parseFloat(document.getElementById('compra').value) || 0;
-        let comision = parseFloat(document.getElementById('comision').value) || 0;
+        let porcentajeComision = parseFloat(document.getElementById('comision').value) || 0;
 
         let bolivares = capital * venta;
         let brutoUsdt = compra > 0 ? (bolivares / compra) : 0;
-        let totalUsdt = brutoUsdt - comision;
+        let montoComision = brutoUsdt * (porcentajeComision / 100);
+        let totalUsdt = brutoUsdt - montoComision;
         let ganancia = totalUsdt - capital;
 
         document.getElementById('res-ves').innerText = bolivares.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " VES";
         document.getElementById('res-bruto').innerText = brutoUsdt.toLocaleString('es-ES', {minimumFractionDigits: 4, maximumFractionDigits: 4}) + " USDT";
+        document.getElementById('res-comision-monto').innerText = "- " + montoComision.toLocaleString('es-ES', {minimumFractionDigits: 4, maximumFractionDigits: 4}) + " USDT";
         document.getElementById('res-total').innerText = totalUsdt.toLocaleString('es-ES', {minimumFractionDigits: 4, maximumFractionDigits: 4}) + " USDT";
         
         let elGanancia = document.getElementById('res-ganancia');
@@ -92,7 +99,6 @@
     }
     calcular();
 
-    // Registro del Service Worker para App Offline
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('./sw.js').then(reg => {
